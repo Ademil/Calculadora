@@ -1,0 +1,1498 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora Avançada de Flexão Simples - NBR 6118</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --accent-color: #e74c3c;
+            --success-color: #27ae60;
+            --warning-color: #f39c12;
+            --info-color: #17a2b8;
+            --border-radius: 8px;
+            --box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 25px;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            color: white;
+        }
+        
+        h1 {
+            margin-bottom: 10px;
+            font-size: 2.4rem;
+        }
+        
+        .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        .tabs-container {
+            display: flex;
+            background-color: white;
+            border-radius: var(--border-radius) var(--border-radius) 0 0;
+            overflow: hidden;
+            box-shadow: var(--box-shadow);
+        }
+        
+        .tab {
+            flex: 1;
+            padding: 18px 20px;
+            text-align: center;
+            background-color: #f8f9fa;
+            border: none;
+            cursor: pointer;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--primary-color);
+            transition: all 0.3s;
+            border-bottom: 3px solid transparent;
+        }
+        
+        .tab:hover {
+            background-color: #e9ecef;
+        }
+        
+        .tab.active {
+            background-color: white;
+            color: var(--secondary-color);
+            border-bottom: 3px solid var(--secondary-color);
+        }
+        
+        .tab-content {
+            display: none;
+            background-color: white;
+            padding: 30px;
+            border-radius: 0 0 var(--border-radius) var(--border-radius);
+            box-shadow: var(--box-shadow);
+            margin-bottom: 30px;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .section-title {
+            display: flex;
+            align-items: center;
+            color: var(--primary-color);
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #eee;
+        }
+        
+        .section-title i {
+            margin-right: 10px;
+            font-size: 1.5rem;
+            color: var(--secondary-color);
+        }
+        
+        .input-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+        
+        .input-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+        
+        .input-with-unit {
+            display: flex;
+            align-items: center;
+        }
+        
+        .input-with-unit input, .input-with-unit select {
+            flex: 1;
+            padding: 14px 16px;
+            border: 1px solid #ddd;
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+            transition: border 0.3s;
+        }
+        
+        .input-with-unit input:focus, .input-with-unit select:focus {
+            outline: none;
+            border-color: var(--secondary-color);
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+        }
+        
+        .unit {
+            background-color: #f8f9fa;
+            padding: 14px 16px;
+            border: 1px solid #ddd;
+            border-left: none;
+            border-radius: 0 var(--border-radius) var(--border-radius) 0;
+            color: #666;
+        }
+        
+        .info-box {
+            background-color: #f8f9fa;
+            border-left: 4px solid var(--info-color);
+            padding: 18px;
+            margin-top: 15px;
+            border-radius: 0 var(--border-radius) var(--border-radius) 0;
+            font-size: 0.95rem;
+            color: #555;
+        }
+        
+        .warning-box {
+            background-color: #fff8e1;
+            border-left: 4px solid var(--warning-color);
+            padding: 18px;
+            margin-top: 15px;
+            border-radius: 0 var(--border-radius) var(--border-radius) 0;
+            font-size: 0.95rem;
+            color: #8a6d3b;
+        }
+        
+        .formula-box {
+            background-color: #f0f7ff;
+            padding: 20px;
+            border-radius: var(--border-radius);
+            margin: 25px 0;
+            font-family: 'Courier New', monospace;
+            border: 1px dashed #b3d7ff;
+            overflow-x: auto;
+        }
+        
+        .formula-title {
+            font-weight: bold;
+            color: var(--secondary-color);
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+        }
+        
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+        
+        .result-card {
+            background-color: #f8f9fa;
+            border-radius: var(--border-radius);
+            padding: 25px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        
+        .result-card.highlight {
+            background-color: #e8f4fc;
+            border-left: 4px solid var(--secondary-color);
+        }
+        
+        .result-card.warning {
+            background-color: #fff8e1;
+            border-left: 4px solid var(--warning-color);
+        }
+        
+        .result-card.success {
+            background-color: #e8f8ef;
+            border-left: 4px solid var(--success-color);
+        }
+        
+        .result-label {
+            font-weight: 600;
+            color: var(--primary-color);
+            margin-bottom: 8px;
+            font-size: 1rem;
+        }
+        
+        .result-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: 5px;
+        }
+        
+        .result-unit {
+            font-size: 1.1rem;
+            color: #666;
+            margin-left: 5px;
+        }
+        
+        .result-detail {
+            font-size: 0.9rem;
+            color: #666;
+            margin-top: 10px;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+        }
+        
+        button {
+            padding: 16px 24px;
+            border: none;
+            border-radius: var(--border-radius);
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        .calculate-btn {
+            background-color: var(--secondary-color);
+            color: white;
+            flex: 2;
+        }
+        
+        .calculate-btn:hover {
+            background-color: #2980b9;
+        }
+        
+        .reset-btn {
+            background-color: #f8f9fa;
+            color: var(--primary-color);
+            border: 1px solid #ddd;
+            flex: 1;
+        }
+        
+        .reset-btn:hover {
+            background-color: #e9ecef;
+        }
+        
+        .domain-indicator {
+            display: flex;
+            align-items: center;
+            margin-top: 15px;
+        }
+        
+        .domain-dot {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            margin-right: 10px;
+        }
+        
+        .domain-2 { background-color: #27ae60; }
+        .domain-3 { background-color: #f39c12; }
+        .domain-4 { background-color: #e74c3c; }
+        
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: #666;
+            font-size: 0.95rem;
+            background-color: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            margin-top: 30px;
+        }
+        
+        .norma-ref {
+            color: var(--secondary-color);
+            font-weight: 600;
+        }
+        
+        .disclaimer {
+            background-color: #fff8e1;
+            border-left: 4px solid #ffc107;
+            padding: 20px;
+            margin-top: 30px;
+            border-radius: 0 var(--border-radius) var(--border-radius) 0;
+            font-size: 0.95rem;
+        }
+        
+        .table-container {
+            overflow-x: auto;
+            margin: 25px 0;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background-color: white;
+        }
+        
+        th {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 15px;
+            text-align: left;
+        }
+        
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        tr:hover {
+            background-color: #f5f5f5;
+        }
+        
+        .secao-t-inputs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        
+        @media (max-width: 768px) {
+            .tabs-container {
+                flex-direction: column;
+            }
+            
+            .input-section {
+                grid-template-columns: 1fr;
+            }
+            
+            .secao-t-inputs {
+                grid-template-columns: 1fr;
+            }
+            
+            .results-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-calculator"></i> Calculadora Avançada de Flexão Simples</h1>
+            <p class="subtitle">Dimensionamento de vigas de concreto armado conforme <span class="norma-ref">NBR 6118:2014</span></p>
+            <p class="subtitle">ADEMILTON PAVAN ESPECIALISTA</p>
+        </header>
+        
+        <div class="tabs-container">
+            <button class="tab active" data-tab="tab1">
+                <i class="fas fa-ruler-combined"></i> Dimensionamento Básico
+            </button>
+            <button class="tab" data-tab="tab2">
+                <i class="fas fa-cogs"></i> Cálculo Detalhado
+            </button>
+            <button class="tab" data-tab="tab3">
+                <i class="fas fa-layer-group"></i> Armadura Dupla
+            </button>
+            <button class="tab" data-tab="tab4">
+                <i class="fas fa-t"></i> Seção Transversal "T"
+            </button>
+        </div>
+        
+        <!-- ABA 1: DIMENSIONAMENTO BÁSICO -->
+        <div id="tab1" class="tab-content active">
+            <h2 class="section-title"><i class="fas fa-calculator"></i> Dimensionamento Básico de Vigas Retangulares</h2>
+            
+            <div class="input-section">
+                <div>
+                    <h3 class="section-title"><i class="fas fa-ruler"></i> Dimensões da Viga</h3>
+                    
+                    <div class="input-group">
+                        <label for="bw1">Largura da viga (b<sub>w</sub>)</label>
+                        <div class="input-with-unit">
+                            <input type="number" id="bw1" min="0.1" max="2.0" step="0.05" value="0.20">
+                            <span class="unit">m</span>
+                        </div>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="h1">Altura total (h)</label>
+                        <div class="input-with-unit">
+                            <input type="number" id="h1" min="0.2" max="2.0" step="0.05" value="0.50">
+                            <span class="unit">m</span>
+                        </div>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="d1">Altura útil (d)</label>
+                        <div class="input-with-unit">
+                            <input type="number" id="d1" min="0.15" max="1.9" step="0.01" value="0.45">
+                            <span class="unit">m</span>
+                        </div>
+                    </div>
+                    
+                    <div class="info-box">
+                        <p><strong>Nota:</strong> d = h - c - φ<sub>estribo</sub> - φ<sub>long</sub>/2</p>
+                        <p>Para uma viga com h = 50 cm, c = 3 cm, φ<sub>est</sub> = 5 mm e φ<sub>long</sub> = 10 mm, temos d ≈ 45 cm.</p>
+                    </div>
+                </div>
+                
+                <div>
+                    <h3 class="section-title"><i class="fas fa-weight-hanging"></i> Esforços e Materiais</h3>
+                    
+                    <div class="input-group">
+                        <label for="Md1">Momento fletor de cálculo (M<sub>d</sub>)</label>
+                        <div class="input-with-unit">
+                            <input type="number" id="Md1" min="10" max="10000" step="1" value="150">
+                            <span class="unit">kN.m</span>
+                        </div>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="fck1">Resistência do concreto (f<sub>ck</sub>)</label>
+                        <div class="input-with-unit">
+                            <select id="fck1">
+                                <option value="25">C25 - 25 MPa</option>
+                                <option value="30" selected>C30 - 30 MPa</option>
+                                <option value="35">C35 - 35 MPa</option>
+                                <option value="40">C40 - 40 MPa</option>
+                                <option value="45">C45 - 45 MPa</option>
+                                <option value="50">C50 - 50 MPa</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="fyk1">Resistência do aço (f<sub>yk</sub>)</label>
+                        <div class="input-with-unit">
+                            <select id="fyk1">
+                                <option value="500" selected>CA-50 - 500 MPa</option>
+                                <option value="600">CA-60 - 600 MPa</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="gamma-c1">Coef. do concreto (γ<sub>c</sub>)</label>
+                        <div class="input-with-unit">
+                            <input type="number" id="gamma-c1" min="1.0" max="1.5" step="0.05" value="1.4">
+                            <span class="unit">-</span>
+                        </div>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="gamma-s1">Coef. do aço (γ<sub>s</sub>)</label>
+                        <div class="input-with-unit">
+                            <input type="number" id="gamma-s1" min="1.0" max="1.5" step="0.05" value="1.15">
+                            <span class="unit">-</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="formula-box">
+                <div class="formula-title">Fórmulas Aplicadas (para fck ≤ 50 MPa)</div>
+                <p>f<sub>cd</sub> = f<sub>ck</sub> / γ<sub>c</sub></p>
+                <p>f<sub>yd</sub> = f<sub>yk</sub> / γ<sub>s</sub></p>
+                <p>K<sub>md</sub> = M<sub>d</sub> / (b<sub>w</sub> × d² × f<sub>cd</sub>)</p>
+                <p>K<sub>x</sub> = [1 - √(1 - 2×K<sub>md</sub>/(λ×α<sub>c</sub>))] / λ  (onde λ = 0.8, α<sub>c</sub> = 0.85)</p>
+                <p>K<sub>z</sub> = 1 - λ×K<sub>x</sub>/2</p>
+                <p>A<sub>s</sub> = M<sub>d</sub> / (K<sub>z</sub> × d × f<sub>yd</sub>)</p>
+            </div>
+            
+            <div class="button-group">
+                <button class="calculate-btn" id="calcular1">
+                    <i class="fas fa-calculator"></i> Calcular Armadura
+                </button>
+                <button class="reset-btn" id="limpar1">
+                    <i class="fas fa-redo"></i> Limpar
+                </button>
+            </div>
+            
+            <div class="results-grid" id="resultados1">
+                <!-- Resultados serão inseridos aqui via JavaScript -->
+            </div>
+        </div>
+        
+        <!-- ABA 2: CÁLCULO DETALHADO -->
+        <div id="tab2" class="tab-content">
+            <h2 class="section-title"><i class="fas fa-cogs"></i> Cálculo Detalhado com Domínios de Deformação</h2>
+            
+            <div class="input-section">
+                <div>
+                    <h3 class="section-title"><i class="fas fa-ruler"></i> Dimensões da Viga</h3>
+                    
+                    <div class="input-group">
+                        <label for="bw2">Largura da viga (b<sub>w</sub>)</label>
+                        <div class="input-with-unit">
+                            <input type="number" id="bw2" min="0.1" max="2.0" step="0.05" value="0.20">
+                            <span class="unit">m</span>
+                        </div>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="h2">Altura total (h)</label>
+                        <div class="input-with-unit">
+                            <input type="number" id="h2" min="0.2" max="2.0" step="0.05" value="0.50">
+                            <span class="unit">m</span>
+                        </div>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="d2">Altura útil (d)</label>
+                        <div class="input-with-unit">
+                            <input type="number" id="d2" min="0.15" max="1.9" step="0.01" value="0.45">
+                            <span class="unit">m</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div>
+                    <h3 class="section-title"><i class="fas fa-weight-hanging"></i> Esforços e Materiais</h3>
+                    
+                    <div class="input-group">
+                        <label for="Md2">Momento fletor de cálculo (M<sub>d</sub>)</label>
+                        <div class="input-with-unit">
+                            <input type="number" id="Md2" min="10" max="10000" step="1" value="150">
+                            <span class="unit">kN.m</span>
+                        </div>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="fck2">Resistência do concreto (f<sub>ck</sub>)</label>
+                        <div class="input-with-unit">
+                            <select id="fck2">
+                                <option value="25">C25 - 25 MPa</option>
+                                <option value="30" selected>C30 - 30 MPa</option>
+                                <option value="35">C35 - 35 MPa</option>
+                                <option value="40">C40 - 40 MPa</option>
+                                <option value="45">C45 - 45 MPa</option>
+                                <option value="50">C50 - 50 MPa</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="fyk2">Resistência do aço (f<sub>yk</sub>)</label>
+                        <div class="input-with-unit">
+                            <select id="fyk2">
+                                <option value="500" selected>CA-50 - 500 MPa</option>
+                                <option value="600">CA-60 - 600 MPa</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="formula-box">
+                <div class="formula-title">Limites entre Domínios (Conforme PDF)</div>
+                <p>Domínio 2-3: x<sub>2,3</sub> = 3.5 / (3.5 + 10) × d = 0.259 × d</p>
+                <p>Domínio 3-4: x<sub>3,4</sub> = 3.5 / (3.5 + ε<sub>yd</sub>) × d</p>
+                <p>Para CA-50: ε<sub>yd</sub> = f<sub>yd</sub> / E<sub>s</sub> = (500/1.15) / 210000 = 0.00207 = 2.07‰</p>
+                <p>x<sub>3,4</sub> = 3.5 / (3.5 + 2.07) × d = 0.628 × d</p>
+                <p>Limite NBR 6118: x/d ≤ 0.45 para f<sub>ck</sub> ≤ 50 MPa</p>
+            </div>
+            
+            <div class="button-group">
+                <button class="calculate-btn" id="calcular2">
+                    <i class="fas fa-cogs"></i> Calcular com Domínios
+                </button>
+                <button class="reset-btn" id="limpar2">
+                    <i class="fas fa-redo"></i> Limpar
+                </button>
+            </div>
+            
+            <div class="results-grid" id="resultados2">
+                <!-- Resultados serão inseridos aqui via JavaScript -->
+            </div>
+            
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Domínio</th>
+                            <th>Deformação no Concreto (ε<sub>c</sub>)</th>
+                            <th>Deformação no Aço (ε<sub>s</sub>)</th>
+                            <th>Características</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>2</td>
+                            <td>0‰ a 3.5‰</td>
+                            <td>10‰</td>
+                            <td>Ruptura dúctil (aço escoa)</td>
+                        </tr>
+                        <tr>
+                            <td>3</td>
+                            <td>3.5‰</td>
+                            <td>ε<sub>yd</sub> a 10‰</td>
+                            <td>Ruptura dúctil (aço escoa)</td>
+                        </tr>
+                        <tr>
+                            <td>4</td>
+                            <td>3.5‰</td>
+                            <td>0‰ a ε<sub>yd</sub></td>
+                            <td>Ruptura frágil (aço não escoa)</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <!-- ABA 3: ARMADURA DUPLA -->
+        <div id="tab3" class="tab-content">
+            <h2 class="section-title"><i class="fas fa-layer-group"></i> Dimensionamento com Armadura Dupla</h2>
+            
+            <div class="warning-box">
+                <p><strong>Atenção:</strong> A armadura dupla é necessária quando K<sub>md</sub> > K<sub>md,lim</sub> (0.251 para fck ≤ 50 MPa) ou quando x/d > 0.45.</p>
+            </div>
+            
+            <div class="input-section">
+                <div>
+                    <h3 class="section-title"><i class="fas fa-ruler"></i> Dimensões da Viga</h3>
+                    
+                    <div class="input-group">
+                        <label for="bw3">Largura da viga (b<sub>w</sub>)</label>
+                        <div class="input-with-unit">
+                            <input type="number" id="bw3" min="0.1" max="2.0" step="0.05" value="0.20">
+                            <span class="unit">m</span>
+                        </div>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="h3">Altura total (h)</label>
+                        <div class="input-with-unit">
+                            <input type="number" id="h3" min="0.2" max="2.0" step="0.05" value="0.50">
+                            <span class="unit">m</span>
+                        </div>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="d3">Altura útil (d)</label>
+                        <div class="input-with-unit">
+                            <input type="number" id="d3" min="0.15" max="1.9" step="0.01" value="0.45">
+                            <span class="unit">m</span>
+                        </div>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="d-linha3">Altura útil comprimida (d')</label>
+                        <div class="input-with-unit">
+                            <input type="number" id="d-linha3" min="0.03" max="0.2" step="0.01" value="0.04">
+                            <span class="unit">m</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div>
+                    <h3 class="section-title"><i class="fas fa-weight-hanging"></i> Esforços e Materiais</h3>
+                    
+                    <div class="input-group">
+                        <label for="Md3">Momento fletor de cálculo (M<sub>d</sub>)</label>
+                        <div class="input-with-unit">
+                            <input type="number" id="Md3" min="10" max="10000" step="1" value="250">
+                            <span class="unit">kN.m</span>
+                        </div>
+                        <div class="info-box">
+                            <p>Valor alto para forçar armadura dupla</p>
+                        </div>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="fck3">Resistência do concreto (f<sub>ck</sub>)</label>
+                        <div class="input-with-unit">
+                            <select id="fck3">
+                                <option value="25">C25 - 25 MPa</option>
+                                <option value="30" selected>C30 - 30 MPa</option>
+                                <option value="35">C35 - 35 MPa</option>
+                                <option value="40">C40 - 40 MPa</option>
+                                <option value="45">C45 - 45 MPa</option>
+                                <option value="50">C50 - 50 MPa</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="fyk3">Resistência do aço (f<sub>yk</sub>)</label>
+                        <div class="input-with-unit">
+                            <select id="fyk3">
+                                <option value="500" selected>CA-50 - 500 MPa</option>
+                                <option value="600">CA-60 - 600 MPa</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="formula-box">
+                <div class="formula-title">Fórmulas para Armadura Dupla</div>
+                <p>M<sub>34</sub> = K<sub>md,lim</sub> × b<sub>w</sub> × d² × f<sub>cd</sub> (onde K<sub>md,lim</sub> = 0.251)</p>
+                <p>M<sub>2</sub> = M<sub>d</sub> - M<sub>34</sub></p>
+                <p>A<sub>s1</sub> = M<sub>34</sub> / (K<sub>z,lim</sub> × d × f<sub>yd</sub>) (onde K<sub>z,lim</sub> = 0.82)</p>
+                <p>A'<sub>s</sub> = M<sub>2</sub> / [(d - d') × f<sub>yd</sub>]</p>
+                <p>A<sub>s,total</sub> = A<sub>s1</sub> + A'<sub>s</sub></p>
+            </div>
+            
+            <div class="button-group">
+                <button class="calculate-btn" id="calcular3">
+                    <i class="fas fa-layer-group"></i> Calcular Armadura Dupla
+                </button>
+                <button class="reset-btn" id="limpar3">
+                    <i class="fas fa-redo"></i> Limpar
+                </button>
+            </div>
+            
+            <div class="results-grid" id="resultados3">
+                <!-- Resultados serão inseridos aqui via JavaScript -->
+            </div>
+        </div>
+        
+        <!-- ABA 4: SEÇÃO TRANSVERSAL "T" -->
+        <div id="tab4" class="tab-content">
+            <h2 class="section-title"><i class="fas fa-t"></i> Dimensionamento para Seção Transversal "T"</h2>
+            
+            <div class="input-section">
+                <div class="secao-t-inputs">
+                    <div>
+                        <h3 class="section-title"><i class="fas fa-ruler"></i> Dimensões da Mesa</h3>
+                        
+                        <div class="input-group">
+                            <label for="bf">Largura da mesa (b<sub>f</sub>)</label>
+                            <div class="input-with-unit">
+                                <input type="number" id="bf" min="0.3" max="3.0" step="0.1" value="1.0">
+                                <span class="unit">m</span>
+                            </div>
+                        </div>
+                        
+                        <div class="input-group">
+                            <label for="hf">Altura da mesa (h<sub>f</sub>)</label>
+                            <div class="input-with-unit">
+                                <input type="number" id="hf" min="0.05" max="0.3" step="0.01" value="0.10">
+                                <span class="unit">m</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <h3 class="section-title"><i class="fas fa-ruler"></i> Dimensões da Alma</h3>
+                        
+                        <div class="input-group">
+                            <label for="bw4">Largura da alma (b<sub>w</sub>)</label>
+                            <div class="input-with-unit">
+                                <input type="number" id="bw4" min="0.1" max="1.0" step="0.05" value="0.20">
+                                <span class="unit">m</span>
+                            </div>
+                        </div>
+                        
+                        <div class="input-group">
+                            <label for="h4">Altura total (h)</label>
+                            <div class="input-with-unit">
+                                <input type="number" id="h4" min="0.3" max="2.0" step="0.05" value="0.50">
+                                <span class="unit">m</span>
+                            </div>
+                        </div>
+                        
+                        <div class="input-group">
+                            <label for="d4">Altura útil (d)</label>
+                            <div class="input-with-unit">
+                                <input type="number" id="d4" min="0.2" max="1.9" step="0.01" value="0.45">
+                                <span class="unit">m</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div>
+                    <h3 class="section-title"><i class="fas fa-weight-hanging"></i> Esforços e Materiais</h3>
+                    
+                    <div class="input-group">
+                        <label for="Md4">Momento fletor de cálculo (M<sub>d</sub>)</label>
+                        <div class="input-with-unit">
+                            <input type="number" id="Md4" min="10" max="10000" step="1" value="300">
+                            <span class="unit">kN.m</span>
+                        </div>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="fck4">Resistência do concreto (f<sub>ck</sub>)</label>
+                        <div class="input-with-unit">
+                            <select id="fck4">
+                                <option value="25">C25 - 25 MPa</option>
+                                <option value="30" selected>C30 - 30 MPa</option>
+                                <option value="35">C35 - 35 MPa</option>
+                                <option value="40">C40 - 40 MPa</option>
+                                <option value="45">C45 - 45 MPa</option>
+                                <option value="50">C50 - 50 MPa</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="fyk4">Resistência do aço (f<sub>yk</sub>)</label>
+                        <div class="input-with-unit">
+                            <select id="fyk4">
+                                <option value="500" selected>CA-50 - 500 MPa</option>
+                                <option value="600">CA-60 - 600 MPa</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="formula-box">
+                <div class="formula-title">Fórmulas para Seção "T"</div>
+                <p>1ª hipótese: Linha neutra na mesa (x ≤ h<sub>f</sub>) → Calcular como seção retangular b<sub>f</sub> × h</p>
+                <p>2ª hipótese: Linha neutra na alma (x > h<sub>f</sub>)</p>
+                <p>C<sub>1</sub> = (b<sub>f</sub> - b<sub>w</sub>) × h<sub>f</sub> × α<sub>c</sub> × f<sub>cd</sub></p>
+                <p>Z<sub>1</sub> = d - h<sub>f</sub>/2</p>
+                <p>M<sub>1</sub> = C<sub>1</sub> × Z<sub>1</sub></p>
+                <p>M<sub>2</sub> = M<sub>d</sub> - M<sub>1</sub></p>
+                <p>A<sub>s</sub> = M<sub>1</sub>/(Z<sub>1</sub> × f<sub>yd</sub>) + M<sub>2</sub>/(Z<sub>2</sub> × f<sub>yd</sub>)</p>
+            </div>
+            
+            <div class="button-group">
+                <button class="calculate-btn" id="calcular4">
+                    <i class="fas fa-t"></i> Calcular Seção "T"
+                </button>
+                <button class="reset-btn" id="limpar4">
+                    <i class="fas fa-redo"></i> Limpar
+                </button>
+            </div>
+            
+            <div class="results-grid" id="resultados4">
+                <!-- Resultados serão inseridos aqui via JavaScript -->
+            </div>
+        </div>
+        
+        <div class="disclaimer">
+            <p><strong>Importante:</strong> Esta calculadora é uma ferramenta educacional para auxiliar no entendimento dos conceitos da NBR 6118. Os resultados são aproximados e para fins de estudo. Para projetos reais, consulte a norma completa e utilize softwares especializados com validação de engenheiro estrutural habilitado.</p>
+            <p>Baseado no material do Prof° M.Sc. Caio Aguiar sobre Flexão Simples em vigas de concreto armado.</p>
+        </div>
+        
+        <footer>
+            <p>Calculadora Avançada de Flexão Simples - Desenvolvida para fins educacionais</p>
+            <p>© 2023 - Baseado na <span class="norma-ref">NBR 6118:2014</span> e material do Prof° M.Sc. Caio Aguiar</p>
+        </footer>
+    </div>
+
+    <script>
+        // Sistema de abas
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                // Remover classe active de todas as abas e conteúdos
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                
+                // Adicionar classe active à aba clicada
+                tab.classList.add('active');
+                
+                // Mostrar o conteúdo correspondente
+                const tabId = tab.getAttribute('data-tab');
+                document.getElementById(tabId).classList.add('active');
+            });
+        });
+        
+        // ========== FUNÇÕES GERAIS ==========
+        function calcularResistencias(fck, fyk, gammaC = 1.4, gammaS = 1.15) {
+            const fcd = fck / gammaC; // MPa
+            const fyd = fyk / gammaS; // MPa
+            return { fcd, fyd };
+        }
+        
+        function calcularKmd(Md, bw, d, fcd) {
+            // Convertendo unidades: Md (kN.m) para (N.mm), bw e d (m) para (mm)
+            const Md_mm = Md * 1e6; // kN.m para N.mm
+            const bw_mm = bw * 1000; // m para mm
+            const d_mm = d * 1000; // m para mm
+            
+            return Md_mm / (bw_mm * Math.pow(d_mm, 2) * fcd);
+        }
+        
+        function calcularKx(Kmd, fck) {
+            // Parâmetros para fck ≤ 50 MPa
+            const lambda = 0.8;
+            const alphaC = 0.85;
+            
+            // Fórmula: Kx = [1 - sqrt(1 - 2*Kmd/(lambda*alphaC))] / lambda
+            const termo = 1 - Math.sqrt(1 - (2 * Kmd) / (lambda * alphaC));
+            
+            // Verificar se o termo dentro da raiz é negativo
+            if (isNaN(termo) || termo < 0) {
+                return null; // Indica que precisa de armadura dupla
+            }
+            
+            return termo / lambda;
+        }
+        
+        function calcularKz(Kx) {
+            const lambda = 0.8;
+            return 1 - (lambda * Kx) / 2;
+        }
+        
+        function calcularAs(Md, Kz, d, fyd) {
+            // Md em kN.m, d em m, fyd em MPa
+            // Converter Md para N.mm e d para mm
+            const Md_mm = Md * 1e6;
+            const d_mm = d * 1000;
+            
+            // As em mm²
+            const As_mm2 = Md_mm / (Kz * d_mm * fyd);
+            
+            // Converter para cm²
+            return As_mm2 / 100;
+        }
+        
+        function determinarDominio(Kx, fyk) {
+            // Limites entre domínios
+            const x23 = 0.259; // x/d para limite 2-3
+            const x34 = 0.628; // x/d para limite 3-4 (CA-50)
+            
+            if (Kx <= x23) {
+                return { dominio: 2, nome: "Domínio 2", cor: "success" };
+            } else if (Kx <= x34) {
+                return { dominio: 3, nome: "Domínio 3", cor: "warning" };
+            } else {
+                return { dominio: 4, nome: "Domínio 4", cor: "accent" };
+            }
+        }
+        
+        function verificarLimitacaoNBR(Kx, fck) {
+            // Limitação da NBR 6118: x/d ≤ 0.45 para fck ≤ 50 MPa
+            const limite = fck <= 50 ? 0.45 : 0.35;
+            return Kx <= limite;
+        }
+        
+        // ========== ABA 1: DIMENSIONAMENTO BÁSICO ==========
+        document.getElementById('calcular1').addEventListener('click', calcularAba1);
+        document.getElementById('limpar1').addEventListener('click', () => {
+            document.getElementById('bw1').value = 0.20;
+            document.getElementById('h1').value = 0.50;
+            document.getElementById('d1').value = 0.45;
+            document.getElementById('Md1').value = 150;
+            document.getElementById('fck1').value = 30;
+            document.getElementById('fyk1').value = 500;
+            document.getElementById('gamma-c1').value = 1.4;
+            document.getElementById('gamma-s1').value = 1.15;
+            calcularAba1();
+        });
+        
+        function calcularAba1() {
+            // Obter valores
+            const bw = parseFloat(document.getElementById('bw1').value);
+            const h = parseFloat(document.getElementById('h1').value);
+            const d = parseFloat(document.getElementById('d1').value);
+            const Md = parseFloat(document.getElementById('Md1').value);
+            const fck = parseFloat(document.getElementById('fck1').value);
+            const fyk = parseFloat(document.getElementById('fyk1').value);
+            const gammaC = parseFloat(document.getElementById('gamma-c1').value);
+            const gammaS = parseFloat(document.getElementById('gamma-s1').value);
+            
+            // Calcular resistências
+            const { fcd, fyd } = calcularResistencias(fck, fyk, gammaC, gammaS);
+            
+            // Calcular Kmd
+            const Kmd = calcularKmd(Md, bw, d, fcd);
+            
+            // Calcular Kx
+            const Kx = calcularKx(Kmd, fck);
+            
+            let resultadosHTML = '';
+            
+            if (Kx === null || Kx > 0.45) {
+                // Precisa de armadura dupla
+                resultadosHTML = `
+                    <div class="result-card warning">
+                        <div class="result-label">Situação da Viga</div>
+                        <div class="result-value">Armadura Dupla Necessária</div>
+                        <div class="result-detail">
+                            K<sub>x</sub> = ${Kx !== null ? Kx.toFixed(3) : 'inválido'} > 0.45<br>
+                            Necessário usar a aba "Armadura Dupla" para dimensionamento.
+                        </div>
+                    </div>
+                `;
+                
+                // Adicionar resultados básicos mesmo assim
+                resultadosHTML += `
+                    <div class="result-card">
+                        <div class="result-label">Resistências de Cálculo</div>
+                        <div class="result-value">${fcd.toFixed(1)} <span class="result-unit">MPa</span></div>
+                        <div class="result-detail">f<sub>cd</sub> = f<sub>ck</sub>/γ<sub>c</sub> = ${fck}/${gammaC}</div>
+                    </div>
+                    <div class="result-card">
+                        <div class="result-label">Resistências de Cálculo</div>
+                        <div class="result-value">${fyd.toFixed(1)} <span class="result-unit">MPa</span></div>
+                        <div class="result-detail">f<sub>yd</sub> = f<sub>yk</sub>/γ<sub>s</sub> = ${fyk}/${gammaS}</div>
+                    </div>
+                    <div class="result-card">
+                        <div class="result-label">Coeficiente K<sub>md</sub></div>
+                        <div class="result-value">${Kmd.toFixed(4)}</div>
+                        <div class="result-detail">K<sub>md</sub> = M<sub>d</sub>/(b<sub>w</sub>·d²·f<sub>cd</sub>)</div>
+                    </div>
+                `;
+            } else {
+                // Armadura simples
+                const Kz = calcularKz(Kx);
+                const As = calcularAs(Md, Kz, d, fyd);
+                const dominio = determinarDominio(Kx, fyk);
+                const nbrOK = verificarLimitacaoNBR(Kx, fck);
+                
+                resultadosHTML = `
+                    <div class="result-card highlight">
+                        <div class="result-label">Área de Aço Necessária (A<sub>s</sub>)</div>
+                        <div class="result-value">${As.toFixed(2)} <span class="result-unit">cm²</span></div>
+                        <div class="result-detail">Para M<sub>d</sub> = ${Md} kN.m, d = ${d} m</div>
+                    </div>
+                    <div class="result-card">
+                        <div class="result-label">Coeficiente K<sub>md</sub></div>
+                        <div class="result-value">${Kmd.toFixed(4)}</div>
+                        <div class="result-detail">K<sub>md</sub> = M<sub>d</sub>/(b<sub>w</sub>·d²·f<sub>cd</sub>)</div>
+                    </div>
+                    <div class="result-card">
+                        <div class="result-label">Coeficiente K<sub>x</sub> = x/d</div>
+                        <div class="result-value">${Kx.toFixed(3)}</div>
+                        <div class="result-detail">x = ${(Kx * d * 100).toFixed(1)} cm</div>
+                    </div>
+                    <div class="result-card">
+                        <div class="result-label">Coeficiente K<sub>z</sub> = z/d</div>
+                        <div class="result-value">${Kz.toFixed(3)}</div>
+                        <div class="result-detail">z = ${(Kz * d * 100).toFixed(1)} cm</div>
+                    </div>
+                    <div class="result-card ${dominio.cor === 'success' ? 'success' : dominio.cor === 'warning' ? 'warning' : ''}">
+                        <div class="result-label">Domínio de Deformação</div>
+                        <div class="result-value">${dominio.nome}</div>
+                        <div class="domain-indicator">
+                            <div class="domain-dot domain-${dominio.dominio}"></div>
+                            <span>${Kx <= 0.259 ? 'x ≤ 0.259d' : Kx <= 0.628 ? '0.259d < x ≤ 0.628d' : 'x > 0.628d'}</span>
+                        </div>
+                    </div>
+                    <div class="result-card ${nbrOK ? 'success' : 'warning'}">
+                        <div class="result-label">Verificação NBR 6118</div>
+                        <div class="result-value">${nbrOK ? 'OK' : 'NÃO OK'}</div>
+                        <div class="result-detail">x/d = ${Kx.toFixed(3)} ${nbrOK ? '≤' : '>'} 0.45</div>
+                    </div>
+                `;
+            }
+            
+            document.getElementById('resultados1').innerHTML = resultadosHTML;
+        }
+        
+        // ========== ABA 2: CÁLCULO DETALHADO ==========
+        document.getElementById('calcular2').addEventListener('click', calcularAba2);
+        document.getElementById('limpar2').addEventListener('click', () => {
+            document.getElementById('bw2').value = 0.20;
+            document.getElementById('h2').value = 0.50;
+            document.getElementById('d2').value = 0.45;
+            document.getElementById('Md2').value = 150;
+            document.getElementById('fck2').value = 30;
+            document.getElementById('fyk2').value = 500;
+            calcularAba2();
+        });
+        
+        function calcularAba2() {
+            // Obter valores
+            const bw = parseFloat(document.getElementById('bw2').value);
+            const h = parseFloat(document.getElementById('h2').value);
+            const d = parseFloat(document.getElementById('d2').value);
+            const Md = parseFloat(document.getElementById('Md2').value);
+            const fck = parseFloat(document.getElementById('fck2').value);
+            const fyk = parseFloat(document.getElementById('fyk2').value);
+            
+            // Calcular resistências
+            const { fcd, fyd } = calcularResistencias(fck, fyk);
+            
+            // Calcular Kmd
+            const Kmd = calcularKmd(Md, bw, d, fcd);
+            
+            // Calcular Kx
+            const Kx = calcularKx(Kmd, fck);
+            
+            // Calcular limites entre domínios
+            const x23 = 0.259; // Limite entre domínios 2 e 3
+            const x34 = 0.628; // Limite entre domínios 3 e 4 (para CA-50)
+            
+            // Calcular deformações
+            const Es = 210000; // Módulo de elasticidade do aço em MPa
+            const eyd = fyd / Es; // Deformação de escoamento do aço
+            
+            let resultadosHTML = '';
+            
+            if (Kx === null) {
+                resultadosHTML = `
+                    <div class="result-card warning">
+                        <div class="result-label">Situação</div>
+                        <div class="result-value">Dimensionamento Inválido</div>
+                        <div class="result-detail">
+                            O valor de K<sub>md</sub> é muito alto para armadura simples.<br>
+                            Considere aumentar as dimensões da viga ou usar armadura dupla.
+                        </div>
+                    </div>
+                `;
+            } else {
+                // Calcular Kz e As
+                const Kz = calcularKz(Kx);
+                const As = calcularAs(Md, Kz, d, fyd);
+                
+                // Determinar domínio
+                const dominio = determinarDominio(Kx, fyk);
+                
+                // Calcular deformações específicas
+                let ec, es;
+                if (Kx <= x23) {
+                    // Domínio 2: εc varia de 0 a 3.5‰, εs = 10‰
+                    ec = (3.5 * Kx / x23).toFixed(2);
+                    es = 10.0;
+                } else if (Kx <= x34) {
+                    // Domínio 3: εc = 3.5‰, εs entre εyd e 10‰
+                    ec = 3.5;
+                    es = ((1 - Kx) * 3.5 / Kx).toFixed(2);
+                } else {
+                    // Domínio 4: εc = 3.5‰, εs entre 0 e εyd
+                    ec = 3.5;
+                    es = ((1 - Kx) * 3.5 / Kx).toFixed(3);
+                }
+                
+                resultadosHTML = `
+                    <div class="result-card highlight">
+                        <div class="result-label">Área de Aço (A<sub>s</sub>)</div>
+                        <div class="result-value">${As.toFixed(2)} <span class="result-unit">cm²</span></div>
+                        <div class="result-detail">Para M<sub>d</sub> = ${Md} kN.m</div>
+                    </div>
+                    <div class="result-card">
+                        <div class="result-label">Posição da Linha Neutra</div>
+                        <div class="result-value">${(Kx * 100).toFixed(1)} <span class="result-unit">% de d</span></div>
+                        <div class="result-detail">x = ${(Kx * d * 100).toFixed(1)} cm</div>
+                    </div>
+                    <div class="result-card ${dominio.cor === 'success' ? 'success' : dominio.cor === 'warning' ? 'warning' : ''}">
+                        <div class="result-label">Domínio de Deformação</div>
+                        <div class="result-value">${dominio.nome}</div>
+                        <div class="domain-indicator">
+                            <div class="domain-dot domain-${dominio.dominio}"></div>
+                            <span>Limites: 2-3: x = 0.259d | 3-4: x = 0.628d</span>
+                        </div>
+                    </div>
+                    <div class="result-card">
+                        <div class="result-label">Deformação no Concreto (ε<sub>c</sub>)</div>
+                        <div class="result-value">${ec} <span class="result-unit">‰</span></div>
+                        <div class="result-detail">${Kx <= x23 ? 'Varia linear' : 'Valor constante'}</div>
+                    </div>
+                    <div class="result-card">
+                        <div class="result-label">Deformação no Aço (ε<sub>s</sub>)</div>
+                        <div class="result-value">${es} <span class="result-unit">‰</span></div>
+                        <div class="result-detail">${parseFloat(es) >= 10 ? 'Alongamento máximo' : parseFloat(es) >= eyd*1000 ? 'Aço escoando' : 'Aço não escoou'}</div>
+                    </div>
+                    <div class="result-card">
+                        <div class="result-label">Braço de Alavanca (z)</div>
+                        <div class="result-value">${(Kz * d * 100).toFixed(1)} <span class="result-unit">cm</span></div>
+                        <div class="result-detail">z = d - λ·x/2 = ${d} - 0.8·${(Kx * d).toFixed(3)}/2</div>
+                    </div>
+                `;
+            }
+            
+            document.getElementById('resultados2').innerHTML = resultadosHTML;
+        }
+        
+        // ========== ABA 3: ARMADURA DUPLA ==========
+        document.getElementById('calcular3').addEventListener('click', calcularAba3);
+        document.getElementById('limpar3').addEventListener('click', () => {
+            document.getElementById('bw3').value = 0.20;
+            document.getElementById('h3').value = 0.50;
+            document.getElementById('d3').value = 0.45;
+            document.getElementById('d-linha3').value = 0.04;
+            document.getElementById('Md3').value = 250;
+            document.getElementById('fck3').value = 30;
+            document.getElementById('fyk3').value = 500;
+            calcularAba3();
+        });
+        
+        function calcularAba3() {
+            // Obter valores
+            const bw = parseFloat(document.getElementById('bw3').value);
+            const h = parseFloat(document.getElementById('h3').value);
+            const d = parseFloat(document.getElementById('d3').value);
+            const dLinha = parseFloat(document.getElementById('d-linha3').value);
+            const Md = parseFloat(document.getElementById('Md3').value);
+            const fck = parseFloat(document.getElementById('fck3').value);
+            const fyk = parseFloat(document.getElementById('fyk3').value);
+            
+            // Calcular resistências
+            const { fcd, fyd } = calcularResistencias(fck, fyk);
+            
+            // Calcular Kmd
+            const Kmd = calcularKmd(Md, bw, d, fcd);
+            
+            // Valores limites para fck ≤ 50 MPa
+            const KmdLim = 0.251;
+            const KxLim = 0.45;
+            const KzLim = 0.82;
+            const lambda = 0.8;
+            const alphaC = 0.85;
+            
+            // Momento resistido pela seção sem armadura dupla
+            // Converter unidades para cálculo correto
+            const bw_mm = bw * 1000;
+            const d_mm = d * 1000;
+            const M34 = KmdLim * bw_mm * Math.pow(d_mm, 2) * fcd / 1e6; // Em kN.m
+            
+            // Verificar se precisa de armadura dupla
+            const precisaArmaduraDupla = Kmd > KmdLim;
+            
+            let resultadosHTML = '';
+            
+            if (!precisaArmaduraDupla) {
+                // Não precisa de armadura dupla
+                resultadosHTML = `
+                    <div class="result-card success">
+                        <div class="result-label">Situação</div>
+                        <div class="result-value">Armadura Dupla Não Necessária</div>
+                        <div class="result-detail">
+                            K<sub>md</sub> = ${Kmd.toFixed(4)} ≤ K<sub>md,lim</sub> = ${KmdLim}<br>
+                            Use a aba "Dimensionamento Básico".
+                        </div>
+                    </div>
+                `;
+            } else {
+                // Precisa de armadura dupla
+                const M2 = Md - M34; // Momento excedente
+                
+                // Área de aço tracionada para M34
+                const As1 = M34 * 1e6 / (KzLim * d_mm * fyd) / 100; // Em cm²
+                
+                // Área de aço comprimida
+                const As2 = M2 * 1e6 / ((d_mm - dLinha * 1000) * fyd) / 100; // Em cm²
+                
+                // Área total de aço tracionado
+                const AsTotal = As1 + As2;
+                
+                resultadosHTML = `
+                    <div class="result-card warning">
+                        <div class="result-label">Situação</div>
+                        <div class="result-value">Armadura Dupla Necessária</div>
+                        <div class="result-detail">
+                            K<sub>md</sub> = ${Kmd.toFixed(4)} > K<sub>md,lim</sub> = ${KmdLim}<br>
+                            x/d = ${(KxLim).toFixed(3)} (limite)
+                        </div>
+                    </div>
+                    <div class="result-card">
+                        <div class="result-label">Momento M<sub>34</sub> (limite)</div>
+                        <div class="result-value">${M34.toFixed(2)} <span class="result-unit">kN.m</span></div>
+                        <div class="result-detail">M<sub>34</sub> = K<sub>md,lim</sub>·b<sub>w</sub>·d²·f<sub>cd</sub></div>
+                    </div>
+                    <div class="result-card">
+                        <div class="result-label">Momento M<sub>2</sub> (excedente)</div>
+                        <div class="result-value">${M2.toFixed(2)} <span class="result-unit">kN.m</span></div>
+                        <div class="result-detail">M<sub>2</sub> = M<sub>d</sub> - M<sub>34</sub> = ${Md} - ${M34.toFixed(2)}</div>
+                    </div>
+                    <div class="result-card highlight">
+                        <div class="result-label">A<sub>s1</sub> (para M<sub>34</sub>)</div>
+                        <div class="result-value">${As1.toFixed(2)} <span class="result-unit">cm²</span></div>
+                        <div class="result-detail">Armadura tracionada na seção limite</div>
+                    </div>
+                    <div class="result-card highlight">
+                        <div class="result-label">A'<sub>s</sub> (para M<sub>2</sub>)</div>
+                        <div class="result-value">${As2.toFixed(2)} <span class="result-unit">cm²</span></div>
+                        <div class="result-detail">Armadura comprimida (d' = ${dLinha} m)</div>
+                    </div>
+                    <div class="result-card success">
+                        <div class="result-label">A<sub>s,total</sub> (tracionada)</div>
+                        <div class="result-value">${AsTotal.toFixed(2)} <span class="result-unit">cm²</span></div>
+                        <div class="result-detail">A<sub>s1</sub> + A'<sub>s</sub> = ${As1.toFixed(2)} + ${As2.toFixed(2)}</div>
+                    </div>
+                `;
+            }
+            
+            document.getElementById('resultados3').innerHTML = resultadosHTML;
+        }
+        
+        // ========== ABA 4: SEÇÃO TRANSVERSAL "T" ==========
+        document.getElementById('calcular4').addEventListener('click', calcularAba4);
+        document.getElementById('limpar4').addEventListener('click', () => {
+            document.getElementById('bf').value = 1.0;
+            document.getElementById('hf').value = 0.10;
+            document.getElementById('bw4').value = 0.20;
+            document.getElementById('h4').value = 0.50;
+            document.getElementById('d4').value = 0.45;
+            document.getElementById('Md4').value = 300;
+            document.getElementById('fck4').value = 30;
+            document.getElementById('fyk4').value = 500;
+            calcularAba4();
+        });
+        
+        function calcularAba4() {
+            // Obter valores
+            const bf = parseFloat(document.getElementById('bf').value);
+            const hf = parseFloat(document.getElementById('hf').value);
+            const bw = parseFloat(document.getElementById('bw4').value);
+            const h = parseFloat(document.getElementById('h4').value);
+            const d = parseFloat(document.getElementById('d4').value);
+            const Md = parseFloat(document.getElementById('Md4').value);
+            const fck = parseFloat(document.getElementById('fck4').value);
+            const fyk = parseFloat(document.getElementById('fyk4').value);
+            
+            // Calcular resistências
+            const { fcd, fyd } = calcularResistencias(fck, fyk);
+            
+            // Converter unidades
+            const bf_mm = bf * 1000;
+            const hf_mm = hf * 1000;
+            const bw_mm = bw * 1000;
+            const d_mm = d * 1000;
+            
+            // Parâmetros para fck ≤ 50 MPa
+            const lambda = 0.8;
+            const alphaC = 0.85;
+            
+            // 1ª HIPÓTESE: Linha neutra na mesa (x ≤ hf)
+            // Calcular como seção retangular bf × h
+            const Kmd = calcularKmd(Md, bf, d, fcd);
+            const Kx = calcularKx(Kmd, fck);
+            
+            let resultadosHTML = '';
+            
+            if (Kx !== null && (Kx * d) <= hf) {
+                // Linha neutra na mesa - calcular como seção retangular
+                const Kz = calcularKz(Kx);
+                const As = calcularAs(Md, Kz, d, fyd);
+                
+                resultadosHTML = `
+                    <div class="result-card success">
+                        <div class="result-label">Situação</div>
+                        <div class="result-value">Linha Neutra na Mesa</div>
+                        <div class="result-detail">
+                            x = ${(Kx * d * 100).toFixed(1)} cm ≤ h<sub>f</sub> = ${(hf * 100).toFixed(1)} cm<br>
+                            Calcular como seção retangular b<sub>f</sub> × h
+                        </div>
+                    </div>
+                    <div class="result-card highlight">
+                        <div class="result-label">Área de Aço (A<sub>s</sub>)</div>
+                        <div class="result-value">${As.toFixed(2)} <span class="result-unit">cm²</span></div>
+                        <div class="result-detail">Para M<sub>d</sub> = ${Md} kN.m</div>
+                    </div>
+                    <div class="result-card">
+                        <div class="result-label">Posição da Linha Neutra (x)</div>
+                        <div class="result-value">${(Kx * d * 100).toFixed(1)} <span class="result-unit">cm</span></div>
+                        <div class="result-detail">x/d = ${Kx.toFixed(3)}</div>
+                    </div>
+                    <div class="result-card">
+                        <div class="result-label">Braço de Alavanca (z)</div>
+                        <div class="result-value">${(Kz * d * 100).toFixed(1)} <span class="result-unit">cm</span></div>
+                        <div class="result-detail">z = d - λ·x/2</div>
+                    </div>
+                `;
+            } else {
+                // Linha neutra na alma (x > hf)
+                // Calcular contribuição da mesa
+                const C1 = (bf_mm - bw_mm) * hf_mm * alphaC * fcd; // Força na mesa
+                const Z1 = d_mm - hf_mm / 2; // Braço de alavanca da mesa
+                const M1 = C1 * Z1 / 1e6; // Momento da mesa em kN.m
+                
+                // Momento restante para a alma
+                const M2 = Md - M1;
+                
+                // Verificar se M2 é positivo
+                if (M2 <= 0) {
+                    resultadosHTML = `
+                        <div class="result-card warning">
+                            <div class="result-label">Erro no Cálculo</div>
+                            <div class="result-value">M2 ≤ 0</div>
+                            <div class="result-detail">
+                                A mesa resiste a todo o momento.<br>
+                                Recalcule com a 1ª hipótese.
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    // Calcular armadura para a alma (como seção retangular)
+                    const Kmd2 = calcularKmd(M2, bw, d, fcd);
+                    const Kx2 = calcularKx(Kmd2, fck);
+                    
+                    if (Kx2 === null || Kx2 > 0.45) {
+                        resultadosHTML = `
+                            <div class="result-card warning">
+                                <div class="result-label">Situação Complexa</div>
+                                <div class="result-value">Armadura Dupla na Alma</div>
+                                <div class="result-detail">
+                                    A alma precisa de armadura dupla.<br>
+                                    Cálculo avançado necessário.
+                                </div>
+                            </div>
+                        `;
+                    } else {
+                        const Kz2 = calcularKz(Kx2);
+                        const As2 = calcularAs(M2, Kz2, d, fyd);
+                        
+                        // Armadura para a mesa
+                        const As1 = M1 * 1e6 / (Z1 * fyd) / 100; // Em cm²
+                        
+                        // Armadura total
+                        const AsTotal = As1 + As2;
+                        
+                        // Posição da linha neutra (aproximada)
+                        const x = Kx2 * d;
+                        
+                        resultadosHTML = `
+                            <div class="result-card warning">
+                                <div class="result-label">Situação</div>
+                                <div class="result-value">Linha Neutra na Alma</div>
+                                <div class="result-detail">
+                                    x = ${(x * 100).toFixed(1)} cm > h<sub>f</sub> = ${(hf * 100).toFixed(1)} cm<br>
+                                    Cálculo considerando contribuição da mesa e alma
+                                </div>
+                            </div>
+                            <div class="result-card">
+                                <div class="result-label">Momento na Mesa (M<sub>1</sub>)</div>
+                                <div class="result-value">${M1.toFixed(2)} <span class="result-unit">kN.m</span></div>
+                                <div class="result-detail">Resistido pela mesa (b<sub>f</sub> - b<sub>w</sub>) × h<sub>f</sub></div>
+                            </div>
+                            <div class="result-card">
+                                <div class="result-label">Momento na Alma (M<sub>2</sub>)</div>
+                                <div class="result-value">${M2.toFixed(2)} <span class="result-unit">kN.m</span></div>
+                                <div class="result-detail">M<sub>2</sub> = M<sub>d</sub> - M<sub>1</sub> = ${Md} - ${M1.toFixed(2)}</div>
+                            </div>
+                            <div class="result-card">
+                                <div class="result-label">A<sub>s1</sub> (para mesa)</div>
+                                <div class="result-value">${As1.toFixed(2)} <span class="result-unit">cm²</span></div>
+                                <div class="result-detail">Armadura para M<sub>1</sub></div>
+                            </div>
+                            <div class="result-card">
+                                <div class="result-label">A<sub>s2</sub> (para alma)</div>
+                                <div class="result-value">${As2.toFixed(2)} <span class="result-unit">cm²</span></div>
+                                <div class="result-detail">Armadura para M<sub>2</sub> (seção retangular b<sub>w</sub> × h)</div>
+                            </div>
+                            <div class="result-card highlight">
+                                <div class="result-label">A<sub>s,total</sub></div>
+                                <div class="result-value">${AsTotal.toFixed(2)} <span class="result-unit">cm²</span></div>
+                                <div class="result-detail">A<sub>s1</sub> + A<sub>s2</sub> = ${As1.toFixed(2)} + ${As2.toFixed(2)}</div>
+                            </div>
+                        `;
+                    }
+                }
+            }
+            
+            document.getElementById('resultados4').innerHTML = resultadosHTML;
+        }
+        
+        // Calcular todas as abas ao carregar a página
+        document.addEventListener('DOMContentLoaded', () => {
+            calcularAba1();
+            calcularAba2();
+            calcularAba3();
+            calcularAba4();
+        });
+    </script>
+</body>
+</html>
